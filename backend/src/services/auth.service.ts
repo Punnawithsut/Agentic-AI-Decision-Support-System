@@ -10,7 +10,7 @@ import { AuthRepository } from "../repo";
 export class AuthService {
     constructor(private readonly authRepository: AuthRepository) {}
 
-    async signUpEmail(data: SignUpEmailRequest) {
+    async signUpEmail(data: SignUpEmailRequest, headers: Headers) {
         const existingUser = await this.authRepository.findByEmail(data.email);
 
         if (existingUser) {
@@ -22,29 +22,28 @@ export class AuthService {
                 name: data.name,
                 email: data.email,
                 password: data.password,
-            }
+            },
+            headers,
+            asResponse: true,
         });
     }
 
     async signInEmail(data: SignInEmailRequest, headers: Headers) {
-        const session = await auth.api.getSession({ headers });
-
-        if (session) {
-            throw new Error.Conflict("Already signed in");
-        }
-
         return await auth.api.signInEmail({
             body: {
                 email: data.email,
                 password: data.password,
                 rememberMe: data.rememberMe,
-            }
+            },
+            headers,
+            asResponse: true,
         });
     }
 
     async signOut(data: SignOutRequest) {
         return await auth.api.signOut({
             headers: data.headers,
+            asResponse: true,
         });
     }
 }

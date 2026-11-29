@@ -8,7 +8,7 @@ export const app = new Elysia({
     tags: ["Auth",]
 })
     .post("/sign-up",
-        ({ body }) => authService.signUpEmail(body),
+        ({ body, request }) => authService.signUpEmail(body, request.headers),
         {
             body: signUpEmailSchema,
         })
