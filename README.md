@@ -64,8 +64,10 @@ Agentic-AI-Decision-Support-System/
 ├── backend/                  # Bun + Elysia API
 │   ├── src/
 │   │   ├── server.ts
-│   │   ├── auth.ts
+│   │   ├── service-di.ts
+│   │   ├── config/
 │   │   ├── db/
+│   │   ├── lib/
 │   │   ├── schema/
 │   │   ├── routes/
 │   │   ├── services/
@@ -99,6 +101,7 @@ agent tool → service
 
 - `routes/` defines HTTP endpoints and validates requests.
 - `services/` contains use cases, authorization and orchestration.
+- `service-di.ts` creates shared service instances; routes import these instead of instantiating services.
 - `repo/` contains database queries only.
 - `domain/` contains deterministic calculations and business rules.
 - `tools/` adapts agent tool calls to backend services.
@@ -162,7 +165,7 @@ store + layout version → product positions
 - Functions and variables: `camelCase`
 - Types and classes: `PascalCase`
 - PostgreSQL identifiers: lowercase `snake_case`, plural tables and `<entity>_id` foreign keys
-- API paths: plural lowercase resources, such as `/recommendations` and `/expiry-risks`
+- API paths: lowercase paths under `/api/v1`, such as `/api/v1/recommendations` and `/api/v1/expiry-risks`
 - Environment variables: `UPPER_SNAKE_CASE`
 - Branches: `feat/csv-import` and `fix/expiry-risk-calculation`
 

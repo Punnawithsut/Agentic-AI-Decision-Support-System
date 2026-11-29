@@ -1,9 +1,20 @@
-import { Elysia, t } from "elysia";
+import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
-import { openapi } from "@elysia/openapi";
-import { auth } from "./auth";
+import { openapi } from "@elysiajs/openapi";
+import { auth } from "./lib/auth";
+import { HttpError } from "./domain/error.domain";
+import { app as authRoutes } from "./routes";
+import { API_PREFIX } from "./config/api";
+
+const port = Number(process.env.PORT ?? 3001);
 
 const app = new Elysia()
+  .onError(({ error, set }) => {
+    if (error instanceof HttpError) {
+      set.status = error.statusCode;
+      return { error: error.name, message: error.message };
+    }
+  })
   .use(
     cors({
       origin: process.env.WEB_URL ?? "http://localhost:3000",
@@ -12,9 +23,24 @@ const app = new Elysia()
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   )
+  .mount(auth.handler)
+  .group(API_PREFIX, (api) =>
+    api
+      .use(authRoutes)
+      .get("/health", () => ({ ok: true }), {
+        detail: {
+          tags: ["Health"],
+          summary: "Check API health",
+        },
+      }),
+  )
   .use(
     openapi({
-      provider: "swagger-ui",
+      path: `${API_PREFIX}/swagger`,
+      specPath: `${API_PREFIX}/swagger/json`,
+      scalar: {
+        url: `${API_PREFIX}/swagger/json`,
+      },
       documentation: {
         info: {
           title: "ShelfFlow API",
@@ -22,33 +48,14 @@ const app = new Elysia()
           description: "Supermarket inventory decision-support API",
         },
         tags: [
+          { name: "Auth", description: "Authentication endpoints" },
           { name: "Health", description: "Service health" },
-          { name: "Inventory", description: "Batch and risk operations" },
         ],
       },
     }),
   )
-  .mount(auth.handler)
-  .get("/health", () => ({ ok: true }), {
-    detail: {
-      tags: ["Health"],
-      summary: "Check API health",
-    },
-  })
-  .get("/api/batches", ({ query }) => ({
-    storeId: query.storeId,
-    items: [],
-  }), {
-    query: t.Object({
-      storeId: t.String(),
-    }),
-    detail: {
-      tags: ["Inventory"],
-      summary: "List batches for a store",
-    },
-  })
-  .listen(Number(process.env.PORT ?? 3001));
+  .listen(port);
 
-console.log(`API: http://localhost:${app.server?.port}` );
-console.log("Swagger UI: http://localhost:3001/openapi" );
-console.log("OpenAPI JSON: http://localhost:3001/openapi/json" );
+console.log(`API: http://localhost:${app.server?.port}`);
+console.log(`Swagger UI: http://localhost:${port}${API_PREFIX}/swagger`);
+console.log(`OpenAPI JSON: http://localhost:${port}${API_PREFIX}/swagger/json`);
