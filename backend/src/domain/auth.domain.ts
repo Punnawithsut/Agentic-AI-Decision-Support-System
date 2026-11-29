@@ -1,39 +1,20 @@
-import { z } from "zod";
+import { t, type Static } from "elysia";
 
-export const signUpEmailSchema = z.object({
-    name: z.string().meta({ examples: ["Ada Lovelace"] }),
-    email: z.string().email().meta({ examples: ["ada@example.com"] }),
-    password: z.string().min(8).meta({ examples: ["use-a-strong-password"] }),
-    image: z.string().meta({ examples: ["https://example.com/avatar.png"] }),
-    callbackUrl: z.string().url().optional().meta({ examples: ["http://localhost:3000"] }),
-}).meta({
-    examples: [{
-        name: "Ada Lovelace",
-        email: "ada@example.com",
-        password: "use-a-strong-password",
-        image: "https://example.com/avatar.png",
-        callbackUrl: "http://localhost:3000",
-    }],
+export const signUpEmailSchema = t.Object({
+    name: t.String(),
+    email: t.String({ format: "email" }),
+    password: t.String({ minLength: 8 }),
+    image: t.Optional(t.String({ format: "uri" })),
+    callbackUrl: t.Optional(t.String({ format: "uri" })),
 });
 
-export const signInEmailSchema = z.object({
-    email: z.string().email().meta({ examples: ["ada@example.com"] }),
-    password: z.string().meta({ examples: ["use-a-strong-password"] }),
-    rememberMe: z.boolean().meta({ examples: [true] }),
-    callbackUrl: z.string().url().optional().meta({ examples: ["http://localhost:3000"] }),
-}).meta({
-    examples: [{
-        email: "ada@example.com",
-        password: "use-a-strong-password",
-        rememberMe: true,
-        callbackUrl: "http://localhost:3000",
-    }],
+export const signInEmailSchema = t.Object({
+    email: t.String({ format: "email" }),
+    password: t.String(),
+    rememberMe: t.Boolean(),
+    callbackUrl: t.Optional(t.String({ format: "uri" })),
 });
 
-export const signOutSchema = z.object({
-    headers: z.instanceof(Headers),
-});
-
-export type SignUpEmailRequest = z.infer<typeof signUpEmailSchema>;
-export type SignInEmailRequest = z.infer<typeof signInEmailSchema>;
-export type SignOutRequest = z.infer<typeof signOutSchema>;
+export type SignUpEmailRequest = Static<typeof signUpEmailSchema>;
+export type SignInEmailRequest = Static<typeof signInEmailSchema>;
+export type SignOutRequest = { headers: Headers };

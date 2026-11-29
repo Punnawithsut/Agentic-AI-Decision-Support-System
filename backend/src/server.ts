@@ -1,7 +1,6 @@
 import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
 import { openapi } from "@elysiajs/openapi";
-import * as z from "zod";
 import { auth } from "./lib/auth";
 import { HttpError } from "./domain/error.domain";
 import { app as authRoutes } from "./routes";
@@ -38,13 +37,9 @@ const app = new Elysia()
   .use(
     openapi({
       path: `${API_PREFIX}/swagger`,
-      mapJsonSchema: {
-        zod: z.toJSONSchema,
-      },
-      scalarConfig: {
-        spec: {
-          url: `${API_PREFIX}/swagger/json`,
-        },
+      specPath: `${API_PREFIX}/swagger/json`,
+      scalar: {
+        url: `${API_PREFIX}/swagger/json`,
       },
       documentation: {
         info: {
