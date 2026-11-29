@@ -13,7 +13,7 @@ export const app = new Elysia({
             body: signUpEmailSchema,
         })
     .post("/sign-in",
-        ({ body }) => authService.signInEmail(body),
+        ({ body, request }) => authService.signInEmail(body, request.headers),
         {
             body: signInEmailSchema,
         })

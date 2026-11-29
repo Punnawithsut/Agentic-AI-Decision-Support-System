@@ -12,7 +12,7 @@ const app = new Elysia()
   .onError(({ error, set }) => {
     if (error instanceof HttpError) {
       set.status = error.statusCode;
-      return { message: error.message };
+      return { error: error.name, message: error.message };
     }
   })
   .use(

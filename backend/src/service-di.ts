@@ -1,3 +1,6 @@
 import { AuthService } from "./services";
+import { AuthRepository } from "./repo";
 
-export const authService = new AuthService();
+export const authRepository = new AuthRepository();
+
+export const authService = new AuthService(authRepository);
