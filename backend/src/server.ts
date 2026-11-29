@@ -3,6 +3,7 @@ import { cors } from "@elysiajs/cors";
 import { swagger } from "@elysiajs/swagger";
 import { auth } from "./lib/auth";
 import { HttpError } from "./domain/error.domain";
+import { app as authRoutes } from "./routes";
 
 const port = Number(process.env.PORT ?? 3001);
 
@@ -35,6 +36,7 @@ const app = new Elysia()
       },
     }),
   )
+  .use(authRoutes)
   .mount(auth.handler)
   .get("/health", () => ({ ok: true }), {
     detail: {
