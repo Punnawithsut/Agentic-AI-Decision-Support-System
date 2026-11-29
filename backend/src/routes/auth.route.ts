@@ -7,15 +7,28 @@ export const app = new Elysia({
     prefix: `${API_PREFIX}/auth`,
 })
     .post("/sign-up",
-        ({ body }) => authService.signUpEmail(body), 
+        ({ body }) => authService.signUpEmail(body),
         {
             body: signUpEmailSchema,
+            detail: {
+                tags: ["Auth"],
+                summary: "Sign up with email",
+            },
         })
     .post("/sign-in",
         ({ body }) => authService.signInEmail(body),
         {
             body: signInEmailSchema,
+            detail: {
+                tags: ["Auth"],
+                summary: "Sign in with email",
+            },
         })
     .post("/sign-out", ({ request }) =>
         authService.signOut({ headers: request.headers }),
-    );
+        {
+            detail: {
+                tags: ["Auth"],
+                summary: "Sign out",
+            },
+        });

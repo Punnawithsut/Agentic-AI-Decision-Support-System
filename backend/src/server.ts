@@ -23,21 +23,6 @@ const app = new Elysia()
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   )
-  .use(
-    swagger({
-      path: `${API_PREFIX}/swagger`,
-      documentation: {
-        info: {
-          title: "ShelfFlow API",
-          version: "0.1.0",
-          description: "Supermarket inventory decision-support API",
-        },
-        tags: [
-          { name: "Health", description: "Service health" },
-        ],
-      },
-    }),
-  )
   .use(authRoutes)
   .mount(auth.handler)
   .get(`${API_PREFIX}/health`, () => ({ ok: true }), {
@@ -46,6 +31,27 @@ const app = new Elysia()
       summary: "Check API health",
     },
   })
+  .use(
+    swagger({
+      path: `${API_PREFIX}/swagger`,
+      scalarConfig: {
+        spec: {
+          url: `${API_PREFIX}/swagger/json`,
+        },
+      },
+      documentation: {
+        info: {
+          title: "ShelfFlow API",
+          version: "0.1.0",
+          description: "Supermarket inventory decision-support API",
+        },
+        tags: [
+          { name: "Auth", description: "Authentication endpoints" },
+          { name: "Health", description: "Service health" },
+        ],
+      },
+    }),
+  )
   .listen(port);
 
 console.log(`API: http://localhost:${app.server?.port}`);
