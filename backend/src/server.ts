@@ -1,9 +1,10 @@
-import { Elysia, t } from "elysia";
+import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
 import { swagger } from "@elysiajs/swagger";
 import { auth } from "./lib/auth";
 import { HttpError } from "./domain/error.domain";
 import { app as authRoutes } from "./routes";
+import { API_PREFIX } from "./config/api";
 
 const port = Number(process.env.PORT ?? 3001);
 
@@ -24,6 +25,7 @@ const app = new Elysia()
   )
   .use(
     swagger({
+      path: `${API_PREFIX}/swagger`,
       documentation: {
         info: {
           title: "ShelfFlow API",
@@ -38,7 +40,7 @@ const app = new Elysia()
   )
   .use(authRoutes)
   .mount(auth.handler)
-  .get("/health", () => ({ ok: true }), {
+  .get(`${API_PREFIX}/health`, () => ({ ok: true }), {
     detail: {
       tags: ["Health"],
       summary: "Check API health",
@@ -47,5 +49,5 @@ const app = new Elysia()
   .listen(port);
 
 console.log(`API: http://localhost:${app.server?.port}`);
-console.log(`Swagger UI: http://localhost:${port}/swagger`);
-console.log(`OpenAPI JSON: http://localhost:${port}/swagger/json`);
+console.log(`Swagger UI: http://localhost:${port}${API_PREFIX}/swagger`);
+console.log(`OpenAPI JSON: http://localhost:${port}${API_PREFIX}/swagger/json`);
