@@ -8,6 +8,13 @@
       "when": 1794410667825,
       "tag": "0000_open_nekra",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795917174874,
+      "tag": "0001_curly_daredevil",
+      "breakpoints": true
     }
   ]
 }

@@ -2,10 +2,17 @@ import { Elysia, t } from "elysia";
 import { cors } from "@elysiajs/cors";
 import { swagger } from "@elysiajs/swagger";
 import { auth } from "./lib/auth";
+import { HttpError } from "./domain/error.domain";
 
 const port = Number(process.env.PORT ?? 3001);
 
 const app = new Elysia()
+  .onError(({ error, set }) => {
+    if (error instanceof HttpError) {
+      set.status = error.statusCode;
+      return { message: error.message };
+    }
+  })
   .use(
     cors({
       origin: process.env.WEB_URL ?? "http://localhost:3000",
