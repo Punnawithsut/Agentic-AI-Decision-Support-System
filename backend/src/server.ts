@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import { cors } from "@elysiajs/cors";
-import { swagger } from "@elysiajs/swagger";
+import { openapi } from "@elysiajs/openapi";
+import * as z from "zod";
 import { auth } from "./lib/auth";
 import { HttpError } from "./domain/error.domain";
 import { app as authRoutes } from "./routes";
@@ -23,17 +24,23 @@ const app = new Elysia()
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   )
-  .use(authRoutes)
   .mount(auth.handler)
-  .get(`${API_PREFIX}/health`, () => ({ ok: true }), {
-    detail: {
-      tags: ["Health"],
-      summary: "Check API health",
-    },
-  })
+  .group(API_PREFIX, (api) =>
+    api
+      .use(authRoutes)
+      .get("/health", () => ({ ok: true }), {
+        detail: {
+          tags: ["Health"],
+          summary: "Check API health",
+        },
+      }),
+  )
   .use(
-    swagger({
+    openapi({
       path: `${API_PREFIX}/swagger`,
+      mapJsonSchema: {
+        zod: z.toJSONSchema,
+      },
       scalarConfig: {
         spec: {
           url: `${API_PREFIX}/swagger/json`,
