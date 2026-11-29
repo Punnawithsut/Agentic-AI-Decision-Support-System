@@ -14,18 +14,28 @@ async function getSession(headers: Headers): Promise<AuthSession> {
     return session;
 }
 
-export const useSessionMiddleware = new Elysia({ name: "useSessionMiddleware" })
-    .derive(async ({ request }) => ({
-        session: await getSession(request.headers),
-    }));
+export const sessionMiddleware = new Elysia({
+    name: "sessionMiddleware",
+}).derive({ as: "scoped" }, async ({ request }) => {
+    const session = await getSession(request.headers);
 
-export const useAdminSessionMiddleware = new Elysia({ name: "useAdminSessionMiddleware" })
-    .derive(async ({ request }) => {
-        const session = await getSession(request.headers);
+    return {
+        session: session.session,
+        user: session.user,
+    };
+});
 
-        if (session.user.role !== "admin") {
-            throw new Error.Forbidden("Admin access required");
-        }
+export const adminSessionMiddleware = new Elysia({
+    name: "adminSessionMiddleware",
+}).derive({ as: "scoped" }, async ({ request }) => {
+    const session = await getSession(request.headers);
 
-        return { session };
-    });
+    if (session.user.role !== "admin") {
+        throw new Error.Forbidden("Admin access required");
+    }
+
+    return {
+        session: session.session,
+        user: session.user,
+    };
+});

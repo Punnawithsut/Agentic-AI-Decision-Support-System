@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import { signInEmailSchema, signUpEmailSchema } from "../domain";
 import { authService } from "../service-di";
+import { sessionMiddleware } from "../middleware/auth.middleware";
 
 export const app = new Elysia({
     prefix: "/auth",
@@ -16,4 +17,8 @@ export const app = new Elysia({
         {
             body: signInEmailSchema,
         })
-    .post("/sign-out", ({ request }) => authService.signOut({ headers: request.headers }));
+    .use(sessionMiddleware)
+    .post(
+        "/sign-out",
+        ({ request }) => authService.signOut({ headers: request.headers }),
+    );
