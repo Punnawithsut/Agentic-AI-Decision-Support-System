@@ -15,6 +15,13 @@
       "when": 1795917174874,
       "tag": "0001_curly_daredevil",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796638229765,
+      "tag": "0002_faulty_deathstrike",
+      "breakpoints": true
     }
   ]
 }
