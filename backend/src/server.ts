@@ -3,7 +3,7 @@ import { cors } from "@elysiajs/cors";
 import { openapi } from "@elysiajs/openapi";
 import { auth } from "./lib/auth";
 import { HttpError } from "./domain/error.domain";
-import { app as authRoutes } from "./routes";
+import { app as authRoutes, organizationRoutes } from "./routes";
 import { API_PREFIX } from "./config/api";
 
 const port = Number(process.env.PORT ?? 3001);
@@ -27,6 +27,7 @@ const app = new Elysia()
   .group(API_PREFIX, (api) =>
     api
       .use(authRoutes)
+      .use(organizationRoutes)
       .get("/health", () => ({ ok: true }), {
         detail: {
           tags: ["Health"],
